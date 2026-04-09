@@ -9,11 +9,19 @@ DLL_EXPORT size_t zstd_filter(unsigned int flags, size_t cd_nelmts,
 	size_t *buf_size, void **buf)
 {
 	size_t new_size = 0;
-	void *outbuf = NULL;    /* Pointer to new output buffer */
+	void *outbuf = NULL;
 
 	if (flags & H5Z_FLAG_REVERSE)
 	{
-		new_size = ZSTD_getDecompressedSize(*buf, nbytes);
+		unsigned long long frame_size = ZSTD_getFrameContentSize(*buf, nbytes);
+		if (frame_size == ZSTD_CONTENTSIZE_UNKNOWN)
+			goto error;
+		if (frame_size == ZSTD_CONTENTSIZE_ERROR)
+			goto error;
+		if (frame_size > (size_t)-1)
+			goto error;
+
+		new_size = (size_t)frame_size;
 		outbuf = malloc(new_size);
 		if (!outbuf)
 			goto error;
@@ -26,8 +34,8 @@ DLL_EXPORT size_t zstd_filter(unsigned int flags, size_t cd_nelmts,
 	{
 		int comp_level = (cd_nelmts > 0)? (int)cd_values[0] : ZSTD_CLEVEL_DEFAULT;
 
-		if (comp_level < 1 /*ZSTD_minCLevel()*/)
-			comp_level = 1 /*ZSTD_minCLevel()*/;
+		if (comp_level < ZSTD_minCLevel())
+			comp_level = ZSTD_minCLevel();
 		else if (comp_level > ZSTD_maxCLevel())
 			comp_level = ZSTD_maxCLevel();
 

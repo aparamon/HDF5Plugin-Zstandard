@@ -6,7 +6,7 @@ ZSTD := -lzstd
 all: ${TARGET_LIB}
 
 ${TARGET_LIB}: zstd_h5plugin.c
-	cc -shared -fPIC ${HDF5} $^ ${ZSTD} -o $@
+	cc -Wall -Wextra -shared -fPIC ${HDF5} $^ ${ZSTD} -o $@
 
 clean:
 	rm -f ${TARGET_LIB}
