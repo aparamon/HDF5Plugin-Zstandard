@@ -1,4 +1,3 @@
-#include <stdlib.h>
 #include <zstd.h>
 #include "zstd_h5plugin.h"
 
@@ -22,7 +21,7 @@ DLL_EXPORT size_t zstd_filter(unsigned int flags, size_t cd_nelmts,
 			goto error;
 
 		new_size = (size_t)frame_size;
-		outbuf = malloc(new_size);
+		outbuf = H5allocate_memory(new_size, 0);
 		if (!outbuf)
 			goto error;
 
@@ -40,7 +39,7 @@ DLL_EXPORT size_t zstd_filter(unsigned int flags, size_t cd_nelmts,
 			comp_level = ZSTD_maxCLevel();
 
 		new_size = ZSTD_compressBound(nbytes);
-		outbuf = malloc(new_size);
+		outbuf = H5allocate_memory(new_size, 0);
 		if (!outbuf)
 			goto error;
 
@@ -49,14 +48,14 @@ DLL_EXPORT size_t zstd_filter(unsigned int flags, size_t cd_nelmts,
 			goto error;
 	}
 
-	free(*buf);
+	H5free_memory(*buf);
 	*buf = outbuf;
 	*buf_size = new_size;
 	return new_size;
 
 error:
 	if (outbuf)
-		free(outbuf);
+		H5free_memory(outbuf);
 	return 0;
 }
 
